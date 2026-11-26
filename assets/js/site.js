@@ -14,6 +14,7 @@
   var burger = $('.burger'), menu = $('.menu');
   if (burger && menu) {
     burger.addEventListener('click', function () {
+      var hd = $('.hd'); if (hd) menu.style.top = Math.max(0, hd.getBoundingClientRect().bottom) + 'px';
       var o = menu.classList.toggle('open');
       burger.setAttribute('aria-expanded', o);
       d.body.style.overflow = o ? 'hidden' : '';
@@ -121,7 +122,7 @@
   })();
   function group(n, sep) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, sep); }
   function chf(n) { return 'CHF ' + group(n, "'"); }
-  function money(n) { return market.cur === 'CHF' ? chf(n) : 'approx. ' + market.cur + ' ' + group(n * FX.rates[market.cur], ','); }
+  function money(n) { return market.cur === 'CHF' ? chf(n) : 'approx. ' + market.cur + ' ' + group(n * FX.rates[market.cur], ','); }
   function paint() {
     var other = market.cur !== 'CHF';
     $$('.px').forEach(function (e) { e.textContent = money(+e.getAttribute('data-chf')); });
@@ -160,7 +161,7 @@
   function itemsHtml(b) {
     if (!b.length) return '<div class="empty"><span class="disc"></span><p class="display" style="font-size:1.6rem">Your bag is ready for a watch.</p><p class="soft" style="margin:8px 0 20px">Twelve lines, 53 watches, one for every hour.</p><a class="btn" href="' + base + 'watches.html">See all watches</a></div>';
     return b.map(function (i) {
-      return '<div class="item"><a class="im" href="' + base + 'watches/' + i.id + '.html"><img src="' + base + 'assets/p/' + i.id + '/02-600.webp" alt="' + esc(i.name) + '" width="88" height="88"></a><div><b>' + esc(i.name) + '</b><small>' + esc(i.dial) + ' · ' + esc(i.ref) + '</small><div class="qty"><button type="button" data-q="-1" data-id="' + i.id + '" aria-label="One fewer ' + esc(i.name) + '">−</button><span>' + i.qty + '</span><button type="button" data-q="1" data-id="' + i.id + '" aria-label="One more ' + esc(i.name) + '">+</button></div></div><div style="text-align:right"><strong>' + show(i.price * i.qty) + '</strong><button type="button" class="rm" data-rm="' + i.id + '">Remove</button></div></div>';
+      return '<div class="item"><a class="im" href="' + base + 'watches/' + i.id + '.html"><img src="' + base + 'assets/p/' + i.id + '/02-600.webp" alt="' + esc(i.name) + '" width="88" height="88"></a><div><b>' + esc(i.name) + '</b><small>' + esc(i.dial) + ' · <span class="nw">' + esc(i.ref) + '</span></small><div class="qty"><button type="button" data-q="-1" data-id="' + i.id + '" aria-label="One fewer ' + esc(i.name) + '">−</button><span>' + i.qty + '</span><button type="button" data-q="1" data-id="' + i.id + '" aria-label="One more ' + esc(i.name) + '">+</button></div></div><div style="text-align:right"><strong>' + show(i.price * i.qty) + '</strong><button type="button" class="rm" data-rm="' + i.id + '">Remove</button></div></div>';
     }).join('');
   }
   function render() {
