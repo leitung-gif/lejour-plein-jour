@@ -51,7 +51,7 @@
   function onScroll() {
     ticking = false;
     var y = scrollY, vh = innerHeight;
-    if (!reduce) root.style.setProperty('--rot', (y / 14).toFixed(1));
+    /* Ringdrehung entfällt seit 30.11.2026 */
     if (dayline && chapters.length) {
       var first = chapters[0].getBoundingClientRect().top + y, lastEl = chapters[chapters.length - 1];
       var end = lastEl.getBoundingClientRect().top + y + lastEl.offsetHeight;
@@ -125,7 +125,7 @@
   function money(n) { return market.cur === 'CHF' ? chf(n) : 'approx. ' + market.cur + ' ' + group(n * FX.rates[market.cur], ','); }
   function paint() {
     var other = market.cur !== 'CHF';
-    $$('.px').forEach(function (e) { e.textContent = money(+e.getAttribute('data-chf')); });
+    $$('.px').forEach(function (e) { var m = money(+e.getAttribute('data-chf')); e.textContent = e.hasAttribute('data-approx') ? m : m.replace('approx. ', ''); });   /* approx. nur einmal, in der Kaufzone (30.11.2026) */
     $$('[data-fx-only]').forEach(function (e) { e.hidden = !other; });
     $$('[data-fx-cur]').forEach(function (e) { e.textContent = market.cur; });
     $$('[data-mk-country]').forEach(function (e) { e.textContent = market.c === 'XX' ? 'Intl' : market.c; });
@@ -253,34 +253,48 @@
   });
 })();
 
-/* Umpf 30.11.2026: Striche von Hand, deine Stunde im Tag, Auftakt-Film mit Pause */
+/* Zweite Runde 30.11.2026: ein Versprechen je Besuch, Auftakt-Film mit Pause, zwei Bewegungen: Licht im Tag, Leuchtband hell nach dunkel */
 (function () {
   'use strict';
   var d = document, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var holders = Array.prototype.slice.call(d.querySelectorAll('.scr')).map(function (s) { return s.parentNode; });
-  /* Deine Stunde: der Eintrag, dessen Stunde zuletzt begonnen hat */
-  var items = Array.prototype.slice.call(d.querySelectorAll('.d-it[data-hour]'));
-  if (items.length) {
-    var h = new Date().getHours(), pick = items[0];
-    items.forEach(function (it) { if (+it.getAttribute('data-hour') <= h) pick = it; });
-    pick.classList.add('is-now');
-    var st = pick.querySelector('.stamp'), tag = d.createElement('small');
-    tag.className = 'yh'; tag.textContent = 'Your hour'; if (st) st.appendChild(tag);
+  /* Versprechen: wechselt mit jedem Seitenaufruf, bewegt sich nicht */
+  var pr = d.querySelector('[data-promise]');
+  if (pr) {
+    try {
+      var list = JSON.parse(pr.getAttribute('data-promise')), n = +(sessionStorage.getItem('lj-promise') || 0);
+      pr.textContent = list[n % list.length]; sessionStorage.setItem('lj-promise', n + 1);
+    } catch (e) {}
   }
-  if (reduce || !('IntersectionObserver' in window)) { holders.forEach(function (x) { x.classList.add('drawn'); }); }
-  else {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); } });
-    }, { threshold: 0.6 });
-    holders.forEach(function (x) { io.observe(x); });
-  }
-  /* Auftakt-Film: startet nur ohne Bewegungswunsch, Knopf zum Anhalten (WCAG 2.2.2) */
+  /* Auftakt-Film */
   var v = d.querySelector('[data-hero]'), b = d.querySelector('[data-hero-pp]');
-  if (!v || !b) return;
-  var P = '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M0 0h4v16H0zM10 0h4v16h-4z"/></svg>';
-  var G = '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M0 0l14 8-14 8z"/></svg>';
-  function set(on) { b.innerHTML = on ? P : G; b.setAttribute('aria-label', on ? 'Pause film' : 'Play film'); }
-  set(false);
-  if (!reduce) { var pr = v.play(); if (pr) pr.then(function () { set(true); }).catch(function () { set(false); }); }
-  b.addEventListener('click', function () { if (v.paused) { v.play(); set(true); } else { v.pause(); set(false); } });
+  if (v && b) {
+    var P = '<svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M0 0h4v16H0zM10 0h4v16h-4z"/></svg>';
+    var G = '<svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M0 0l14 8-14 8z"/></svg>';
+    var set = function (on) { b.innerHTML = on ? P : G; b.setAttribute('aria-label', on ? 'Pause film' : 'Play film'); };
+    set(false);
+    if (!reduce) { var p = v.play(); if (p) p.then(function () { set(true); }).catch(function () { set(false); }); }
+    b.addEventListener('click', function () { if (v.paused) { v.play(); set(true); } else { v.pause(); set(false); } });
+  }
+  /* Bewegung 1: das Licht im Tag wandert mit dem Akt, der im Bild ist */
+  var day = d.querySelector('.day3'), acts = Array.prototype.slice.call(d.querySelectorAll('.act[data-tone]'));
+  if (day && acts.length) {
+    var tt = false;
+    var tone = function () {
+      tt = false; var t = 'paper', lim = innerHeight * 0.55;
+      acts.forEach(function (a) { if (a.getBoundingClientRect().top < lim) t = a.getAttribute('data-tone'); });
+      if (day.getAttribute('data-tone') !== t) day.setAttribute('data-tone', t);
+    };
+    addEventListener('scroll', function () { if (!tt) { tt = true; requestAnimationFrame(tone); } }, { passive: true }); tone();
+  }
+  /* Bewegung 2: das Leuchtband wird dunkel, während man hindurchscrollt */
+  var lume = d.querySelector('[data-lume]');
+  if (lume && !reduce) {
+    var tick = false;
+    var upd = function () {
+      tick = false;
+      var r = lume.getBoundingClientRect(), h = innerHeight, t = (h - r.top) / (h + r.height * 0.6);
+      lume.style.setProperty('--dark', Math.max(0, Math.min(1, t)).toFixed(3));
+    };
+    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
+  } else if (lume) { lume.style.setProperty('--dark', 1); }
 })();
