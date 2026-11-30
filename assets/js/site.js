@@ -252,3 +252,35 @@
     });
   });
 })();
+
+/* Umpf 30.11.2026: Striche von Hand, deine Stunde im Tag, Auftakt-Film mit Pause */
+(function () {
+  'use strict';
+  var d = document, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var holders = Array.prototype.slice.call(d.querySelectorAll('.scr')).map(function (s) { return s.parentNode; });
+  /* Deine Stunde: der Eintrag, dessen Stunde zuletzt begonnen hat */
+  var items = Array.prototype.slice.call(d.querySelectorAll('.d-it[data-hour]'));
+  if (items.length) {
+    var h = new Date().getHours(), pick = items[0];
+    items.forEach(function (it) { if (+it.getAttribute('data-hour') <= h) pick = it; });
+    pick.classList.add('is-now');
+    var st = pick.querySelector('.stamp'), tag = d.createElement('small');
+    tag.className = 'yh'; tag.textContent = 'Your hour'; if (st) st.appendChild(tag);
+  }
+  if (reduce || !('IntersectionObserver' in window)) { holders.forEach(function (x) { x.classList.add('drawn'); }); }
+  else {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); } });
+    }, { threshold: 0.6 });
+    holders.forEach(function (x) { io.observe(x); });
+  }
+  /* Auftakt-Film: startet nur ohne Bewegungswunsch, Knopf zum Anhalten (WCAG 2.2.2) */
+  var v = d.querySelector('[data-hero]'), b = d.querySelector('[data-hero-pp]');
+  if (!v || !b) return;
+  var P = '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M0 0h4v16H0zM10 0h4v16h-4z"/></svg>';
+  var G = '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M0 0l14 8-14 8z"/></svg>';
+  function set(on) { b.innerHTML = on ? P : G; b.setAttribute('aria-label', on ? 'Pause film' : 'Play film'); }
+  set(false);
+  if (!reduce) { var pr = v.play(); if (pr) pr.then(function () { set(true); }).catch(function () { set(false); }); }
+  b.addEventListener('click', function () { if (v.paused) { v.play(); set(true); } else { v.pause(); set(false); } });
+})();
