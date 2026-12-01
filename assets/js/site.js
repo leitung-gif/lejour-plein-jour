@@ -298,3 +298,42 @@
     addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
   } else if (lume) { lume.style.setProperty('--dark', 1); }
 })();
+
+/* Dritte Runde 30.11.2026: die Startseite nimmt die Farbe der Stunde an, das Tagesband zeigt «jetzt».
+   ?h=14 in der Adresse setzt die Stunde fest (für Abnahme und Vorführung). */
+(function () {
+  'use strict';
+  var d = document, H = window.LJ_H3 || [], TH = window.LJ_TONE_H || {}, base = d.body.getAttribute('data-base') || '';
+  var q = /[?&]h=(\d{1,2})/.exec(location.search), fixed = q ? Math.min(23, +q[1]) : null;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function now() { var n = new Date(); return fixed === null ? { h: n.getHours(), m: n.getMinutes() } : { h: fixed, m: 0 }; }
+  function lineFor(h) {
+    if (!H.length) return null;
+    var best = H[H.length - 1];
+    if (h >= H[0].h) { for (var i = 0; i < H.length; i++) if (H[i].h <= h) best = H[i]; }
+    return best;
+  }
+  function all(s) { return Array.prototype.slice.call(d.querySelectorAll(s)); }
+  function tick() {
+    var t = now(), L = lineFor(t.h);
+    /* Tagesband: Marke zwischen 07:00 und 22:00 */
+    var pos = (t.h + t.m / 60 - 7) / 15;
+    all('[data-dband]').forEach(function (b) {
+      if (pos >= 0 && pos <= 1) { b.style.setProperty('--now', (pos * 100).toFixed(2) + '%'); b.classList.add('on'); } else b.classList.remove('on');
+    });
+    var hero = d.querySelector('[data-h3]');
+    if (!hero || !L) return;
+    var tone = TH[t.h] || (t.h < 7 ? 'night' : 'night');
+    hero.setAttribute('data-t', tone);
+    all('[data-h3-time]').forEach(function (e) { e.textContent = pad(t.h) + ':' + pad(t.m); });
+    all('[data-h3-line]').forEach(function (e) { e.textContent = L.line; });
+    all('[data-h3-hour]').forEach(function (e) { e.textContent = pad(L.h) + ':00'; });
+    all('[data-h3-scene]').forEach(function (e) { e.textContent = L.scene; });
+    all('[data-h3-from]').forEach(function (e) { e.textContent = 'from ' + L.frm; });
+    all('[data-h3-link]').forEach(function (e) { e.setAttribute('href', base + L.url); });
+    all('[data-h3-cut]').forEach(function (e) {
+      var s = base + L.cut; if (e.getAttribute('src') !== s) { e.removeAttribute('srcset'); e.src = s; e.alt = L.line + ', front view'; }
+    });
+  }
+  tick(); setInterval(tick, 20000);
+})();
