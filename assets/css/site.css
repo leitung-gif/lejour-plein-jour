@@ -867,3 +867,127 @@ h3{font-size:1.3125rem;line-height:1.12;letter-spacing:-.012em}
   .h3-ph figcaption{margin-bottom:4px}
   .det figcaption a{font-size:1rem;font-stretch:100%;line-height:1.15;overflow-wrap:anywhere}
 }
+
+/* ---------- Vierte Runde, 01.12.2026: Abgabe. Kacheln ohne Kollision, Akte auf eigener Farbe, Linienseite mit Stimme, Story in Farbe, Nebenseiten in Farbe ---------- */
+
+/* Auftakt: zwei Sätze, zwei Zeilen */
+.h3 h1{max-width:none}
+.h3 h1 span{display:block;text-wrap:balance}
+@media (min-width:761px){.h3 h1{font-size:clamp(1.625rem,2.6vw,2.4rem);line-height:1.04}}
+
+/* Kacheln: Stunde links oben, Uhr rechts, Text unten, nichts überdeckt sich */
+.tile .hr{font-size:clamp(2.25rem,3.6vw,3.375rem);z-index:2}
+.tile img{left:auto;right:-13%;top:5%;height:66%;width:auto;transform:none;z-index:1}
+.tile a:hover img{transform:scale(1.05) rotate(-3deg)}
+.tile .tl b{max-width:14ch}
+@media (max-width:760px){
+  .tile a{aspect-ratio:3/4.5}
+  .tile .hr{font-size:2.25rem}
+  .tile .hr small{display:none}
+  .tile img{right:-16%;top:3%;height:60%;left:auto}
+  .tile .tl b{font-size:1.0625rem}
+}
+
+/* Drei Akte: jeder Akt trägt seine Farbe selbst (Sky, Sun, Night), auch ohne JavaScript */
+.act{color:var(--ink)}
+.act[data-tone=sky]{background:var(--sky)}
+.act[data-tone=sun]{background:var(--sun)}
+.act[data-tone=night]{background:var(--night);color:var(--paper)}
+.act[data-tone=sky] .sc,.act[data-tone=sun] .sc{color:var(--ink-soft)}
+.act[data-tone=night] .sc{color:var(--muted-dark)}
+.act[data-tone=night] :focus-visible{outline-color:var(--paper)}
+.day3,.day3[data-tone]{background:var(--sky);color:var(--ink)}
+.day3 .day-hd .lead{color:var(--ink-soft)}
+.act:last-child{padding-bottom:var(--sec)}
+
+/* Linienseite: Foto und Stimme */
+.line-in{padding-block:var(--s-8)}
+.page-hd .ph-cut{width:clamp(150px,26vw,380px)}
+.lmood{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);background:var(--t);color:var(--on-t);margin-bottom:var(--s-8)}
+.lmood-ph{margin:0;background:var(--ink)}
+.lmood-ph img{width:100%;height:100%;min-height:440px;max-height:660px;object-fit:cover;display:block}
+.lmood-tx{padding:clamp(28px,5vw,80px);align-self:center}
+.lmood blockquote{margin:18px 0 24px}
+.lmood blockquote p{font-family:var(--f-display);font-weight:700;font-stretch:106%;font-size:clamp(1.5rem,2.3vw,2.25rem);line-height:1.14;letter-spacing:-.018em;max-width:22ch}
+.lmood .sig{font-size:.875rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.lmood .sig .mono{letter-spacing:.04em}
+@media (max-width:760px){
+  .lmood{grid-template-columns:minmax(0,1fr);margin-bottom:var(--s-7)}
+  .lmood-ph img{min-height:0;max-height:none;aspect-ratio:1}
+  .page-hd .ph-cut{width:170px}
+}
+
+/* Story: fünf Kapitel, jedes auf seiner Farbe */
+.st4-hd{background:var(--paper);padding-top:18px}
+.st4-hd h1{font-size:clamp(2.75rem,7.4vw,7rem);line-height:.92;margin:14px 0 20px;max-width:11ch}
+.st4-hd .lead{max-width:40ch}
+.st4-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:clamp(28px,4vw,56px)}
+.st4-nav a{background:var(--t);color:var(--on-t);min-height:72px;display:flex;align-items:flex-end;padding:12px clamp(10px,2vw,24px);font-family:var(--f-display);font-weight:760;font-stretch:var(--wd);font-size:clamp(.875rem,1.3vw,1.125rem);line-height:1.1;letter-spacing:-.01em;border-left:1px solid rgba(11,19,32,.14)}
+.st4-nav a:first-child{border-left:0}
+.st4-nav a:hover{box-shadow:inset 0 -5px 0 currentColor}
+.ch4{background:var(--t);color:var(--on-t);padding-block:var(--sec)}
+.ch4-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gut);align-items:start}
+.ch4 .yr{font-family:var(--f-display);font-weight:860;font-stretch:var(--wd);font-size:clamp(4.5rem,9.4vw,8.75rem);line-height:.8;letter-spacing:-.05em;margin:0 0 18px -.04em}
+.ch4[data-t=night] .yr{color:var(--sun)}
+.ch4 .kick{color:inherit}
+.ch4 h2{font-size:clamp(1.875rem,3.2vw,3rem);margin:0 0 18px}
+.ch4 .tx>p{font-size:clamp(1.125rem,1.5vw,1.375rem);line-height:1.5;max-width:40ch}
+.ch4 .tx>p+p{margin-top:24px}
+.ch4 .more{color:inherit}
+.ch4 .cat{max-width:480px;margin:36px 0 0;padding:24px 28px;font-size:1.125rem}
+.ch4 .mk1{max-width:520px;margin-top:36px}
+.ch4 .mk1 figcaption{color:inherit;font-size:.875rem;font-weight:600}
+.ch4 .mark{--logo-w:min(100%,460px);margin-top:44px}
+.ch4 :focus-visible{outline-color:currentColor}
+.st4-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:36px 0 28px}
+.st4-row a{display:grid;justify-items:center;gap:2px;background:var(--t);color:var(--on-t);padding:10px 6px 10px;font-size:.875rem;transition:transform 300ms var(--ease)}
+.st4-row a:hover{transform:translateY(-4px)}
+.st4-row img{width:100%;height:auto;filter:drop-shadow(0 8px 10px rgba(11,19,32,.2))}
+.st4-src{background:var(--paper);padding-block:var(--s-8)}
+.st4-src ol{list-style:decimal;padding-left:1.2em;margin:16px 0 24px;color:var(--ink-soft);font-size:1rem;max-width:72ch}
+.st4-src ol li+li{margin-top:6px}
+.st4-src a{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){
+  .ch4-in{grid-template-columns:minmax(0,1fr);gap:20px}
+  .ch4 .yr{font-size:clamp(4.5rem,25vw,6.5rem);margin-bottom:12px}
+  .st4-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .st4-nav a{min-height:60px;padding:10px 8px;font-size:.8125rem;font-stretch:100%}
+}
+
+/* Nebenseiten tragen eine Farbe des Tages */
+.page-hd[data-t=night] .lead{color:var(--muted-dark)}
+.page-hd[data-t]:not([data-t=paper]) .kick{color:inherit}
+.empty{padding:72px 24px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.co .r .empty{padding:40px 0;border:0}
+/* Offene Punkte in den Rechtstexten: sichtbar, aber ruhig */
+.gap{background:transparent;border:0;border-bottom:1px dashed currentColor;border-radius:0;padding:0;font-size:1em}
+.st4-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--gut);align-items:end}
+.st4-top figure{margin:0 0 -8px;text-align:center}
+.st4-top figure img{width:clamp(180px,24vw,340px);height:auto;filter:drop-shadow(0 18px 24px rgba(11,19,32,.25))}
+.st4-top figcaption{font-size:.875rem;font-weight:600;margin-top:4px}
+@media (max-width:760px){.st4-top{grid-template-columns:minmax(0,1fr)}.st4-top figure{display:none}}
+.arch3 .yr{font-size:clamp(5rem,10vw,8.75rem)}
+.ch4 .kick{font-size:.875rem}
+.st4-nav a{font-family:var(--f-display);font-weight:860;font-stretch:var(--wd);font-size:clamp(1rem,2vw,1.625rem);letter-spacing:-.03em}
+@media (max-width:760px){
+  .st4-nav a{font-size:1rem;font-stretch:100%}
+  .tile .hr{font-size:2rem}
+  .tile img{right:-20%}
+  .arch3 .yr{font-size:6.5rem}
+}
+.tile .hr small{display:none}
+.grid.few{grid-template-columns:repeat(2,minmax(0,1fr));max-width:920px}
+.grid.few .card h3{font-size:1.5rem}
+.bag-n{color:var(--ink);font-size:.875rem;min-width:22px;height:22px}
+.card .sold{font-size:.875rem}
+.rows>div{gap:16px}
+.rows>div>span:first-child{flex:1 1 40%}
+.rows>div>span:last-child{flex:0 1 auto;text-align:right}
+@media (max-width:760px){
+  .card h3{font-size:1rem;font-stretch:100%;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .grid.few .card h3{font-size:1.125rem}
+  .box .display{font-size:1.0625rem !important;overflow-wrap:anywhere}
+  .line-hd .kick{min-width:0;overflow-wrap:anywhere}
+  .grid.few{max-width:none}
+}
+.page-hd .crumbs,.page-hd .crumbs a{opacity:1}

@@ -159,7 +159,7 @@
   function total(b) { return b.reduce(function (s, i) { return s + i.price * i.qty; }, 0); }
   function esc(s) { var e = d.createElement('i'); e.textContent = s; return e.innerHTML; }
   function itemsHtml(b) {
-    if (!b.length) return '<div class="empty"><span class="disc"></span><p class="display" style="font-size:1.6rem">Your bag is ready for a watch.</p><p class="soft" style="margin:8px 0 20px">Twelve lines, 53 watches, one for every hour.</p><a class="btn" href="' + base + 'watches.html">See all watches</a></div>';
+    if (!b.length) return '<div class="empty"><p class="display" style="font-size:1.6rem">Nothing in here yet.</p><p class="soft" style="margin:8px 0 20px">53 watches are waiting, from first light to the last table.</p><a class="btn" href="' + base + 'watches.html">See all watches</a></div>';
     return b.map(function (i) {
       return '<div class="item"><a class="im" href="' + base + 'watches/' + i.id + '.html"><img src="' + base + 'assets/p/' + i.id + '/02-600.webp" alt="' + esc(i.name) + '" width="88" height="88"></a><div><b>' + esc(i.name) + '</b><small>' + esc(i.dial) + ' · <span class="nw">' + esc(i.ref) + '</span></small><div class="qty"><button type="button" data-q="-1" data-id="' + i.id + '" aria-label="One fewer ' + esc(i.name) + '">−</button><span>' + i.qty + '</span><button type="button" data-q="1" data-id="' + i.id + '" aria-label="One more ' + esc(i.name) + '">+</button></div></div><div style="text-align:right"><strong>' + show(i.price * i.qty) + '</strong><button type="button" class="rm" data-rm="' + i.id + '">Remove</button></div></div>';
     }).join('');
